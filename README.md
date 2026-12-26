@@ -21,8 +21,8 @@ You need Flutter 3.3.10. The code does not compile with a current version, such 
 1. Create the two files that are not in the repo, because they hold your own keys and server addresses:
 
    ```bash
-   cp lib/constants/secrets.example.dart lib/constants/secrets.dart
-   cp lib/constants/urls.example.dart lib/constants/urls.dart
+   cp -n lib/constants/secrets.example.dart lib/constants/secrets.dart
+   cp -n lib/constants/urls.example.dart lib/constants/urls.dart
    ```
 
 2. Replace each `XXX-XXX-XXX-XXX` in both files with your value.
