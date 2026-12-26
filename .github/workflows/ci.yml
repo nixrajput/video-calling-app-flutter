@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks scans the whole history
+          persist-credentials: false
+      - name: Secret scan
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -sSfL -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum --check --strict
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner
+      - name: Known vulnerabilities
+        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+        with:
+          scan-args: "--lockfile=./pubspec.lock"
+      - name: Install Flutter
+        env:
+          FLUTTER_VERSION: 3.3.10
+          FLUTTER_SHA256: 4ab54d3f93ba6e0308b3176ab81843c9d3d44b126e27204aa96a339601d45aff
+        run: |
+          archive="$RUNNER_TEMP/flutter.tar.xz"
+          curl -sSfL -o "$archive" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          echo "${FLUTTER_SHA256}  ${archive}" | sha256sum --check --strict
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Create the two files that are not in the repo
+        run: |
+          cp lib/constants/secrets.example.dart lib/constants/secrets.dart
+          cp lib/constants/urls.example.dart lib/constants/urls.dart
+      - run: flutter pub get
+      - name: This Flutter version accepts the locked versions
+        run: git diff --exit-code -G'^    version:' -- pubspec.lock
+      - run: flutter analyze --no-pub
+      # Compiles the Dart code of the app and its packages. It needs no Android SDK.
+      - run: flutter build bundle
