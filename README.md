@@ -16,24 +16,26 @@ LiveBox is a video calling and conferencing app that allows you to make video ca
 
 ## Setup
 
-- Create `secrets.dart` file in constants folder.
-- Add the following code to the file.
+You need Flutter 3.3.10. The code does not compile with a current version, such as 3.44.
 
-```dart
-abstract class AppSecrets {
-    static const appId = "XXX-XXX-XXX-XXX";
-    static const certificate = "XXX-XXX-XXX-XXX";
-    static const githubToken = 'XXX-XXX-XXX-XXX';
-}
-```
+1. Create the two files that are not in the repo, because they hold your own keys and server addresses:
 
-- Replace XXX-XXX-XXX-XXX with your values in the file.
-- Now run the following commands:
+   ```bash
+   cp lib/constants/secrets.example.dart lib/constants/secrets.dart
+   cp lib/constants/urls.example.dart lib/constants/urls.dart
+   ```
 
-```dart
-flutter clean
-flutter pub get packages
-```
+2. Replace each `XXX-XXX-XXX-XXX` in both files with your value.
+3. Run the app:
+
+   ```bash
+   flutter pub get
+   flutter run
+   ```
+
+CAUTION: Everybody can read the values of `secrets.dart` in a published APK. Never use a GitHub token there that can change anything.
+
+In December 2026, `flutter analyze` and the compilation of the Dart code were tested. The Android build and a call were not tested then.
 
 ## Screenshots
 
@@ -81,28 +83,16 @@ You can download the app from the [releases page][releases].
 
 ## License
 
-This project is licensed under the GPL-3.0 License - see the
-[LICENSE.md](LICENSE.md) file for details
+This project is licensed under the GPL-3.0 License - see the [LICENSE](LICENSE) file for details
 
 ## Connect With Me
 
-[<img align="left" alt="nixrajput | Website" width="24px" src="https://raw.githubusercontent.com/nixrajput/nixlab-files/master/images/icons/globe-icon.svg" />][website]
-
-[<img align="left" alt="nixrajput | GitHub" width="24px" src="https://raw.githubusercontent.com/nixrajput/nixlab-files/master/images/icons/github-brands.svg" />][github]
-
-[<img align="left" alt="nixrajput | Instagram" width="24px" src="https://raw.githubusercontent.com/nixrajput/nixlab-files/master/images/icons/instagram-brands.svg" />][instagram]
-
-[<img align="left" alt="nixrajput | Facebook" width="24px" src="https://raw.githubusercontent.com/nixrajput/nixlab-files/master/images/icons/facebook-brands.svg" />][facebook]
-
-[<img align="left" alt="nixrajput | Twitter" width="24px" src="https://raw.githubusercontent.com/nixrajput/nixlab-files/master/images/icons/twitter-brands.svg" />][twitter]
-
-[<img align="left" alt="nixrajput | LinkedIn" width="24px" src="https://raw.githubusercontent.com/nixrajput/nixlab-files/master/images/icons/linkedin-in-brands.svg" />][linkedin]
-
+[Website][website] | [GitHub][github] | [Facebook][facebook] | [Twitter][twitter] | [LinkedIn][linkedin] | [Instagram][instagram]
 
 [github]: https://github.com/nixrajput
 [website]: https://nixlab.co.in
 [facebook]: https://facebook.com/nixrajput07
-[portfolio]: https://nixrajput.nixlab.co.in
+[portfolio]: https://nixrajput.com
 [twitter]: https://twitter.com/nixrajput07
 [instagram]: https://instagram.com/nixrajput
 [linkedin]: https://linkedin.com/in/nixrajput
